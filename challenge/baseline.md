@@ -112,3 +112,24 @@ No metrics collection or historical storage has been configured.
 The dev overlay selects the locally built image. Another user must
 build and load the image into their cluster before deploying it.
 The prod overlay still uses the upstream frontend image.
+
+## Frontend ServiceAccount check
+
+The dev frontend uses the dedicated `frontend` ServiceAccount.
+
+The original Pod mounted a ServiceAccount credential volume. A patch
+in the dev Kustomize overlay sets automountServiceAccountToken to false
+for the frontend Deployment.
+
+After the change, the new frontend Pod reported the setting as false,
+the usual ServiceAccount credential mount was absent, and the shop,
+currency selection, and metrics endpoint worked during our checks.
+
+Using kubectl auth can-i with ServiceAccount impersonation, we checked
+that the dev frontend identity was not authorized to get individual
+Pods or Secrets in boutique-dev. The permission listing still showed
+other permissions, including API discovery and self-review operations.
+
+These checks do not prove the application never needs Kubernetes API
+access, or describe every permission the identity might have. The prod
+overlay has not received this token-mount change.
