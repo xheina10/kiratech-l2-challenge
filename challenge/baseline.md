@@ -93,3 +93,22 @@ The underlying cause was not confirmed.
 The cluster's Metrics API was unavailable, so actual CPU and memory
 usage could not be checked with kubectl top. Node resource requests and
 limits were inspected; these figures do not show historical usage.
+
+## Frontend application metric
+
+Added the frontend_home_requests_total counter to the frontend.
+It counts GET and HEAD requests to the home page and is exposed at
+the /metrics endpoint in Prometheus-compatible text format.
+
+Built the boutique-frontend:metrics-v1 image, loaded it into the local
+kind cluster, and deployed it to boutique-dev. The /metrics endpoint
+was reachable, and the counter increased from 26 to 53 while the
+application was active.
+
+The load generator can also increase the count. The counter is local
+to each frontend process and resets when that process restarts.
+No metrics collection or historical storage has been configured.
+
+The dev overlay selects the locally built image. Another user must
+build and load the image into their cluster before deploying it.
+The prod overlay still uses the upstream frontend image.

@@ -5,3 +5,8 @@ namespace: boutique-dev
 
 resources:
   - ../../../kustomize
+
+images:
+  - name: us-central1-docker.pkg.dev/google-samples/microservices-demo/frontend
+    newName: boutique-frontend
+    newTag: metrics-v1
