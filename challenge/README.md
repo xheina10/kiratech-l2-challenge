@@ -77,6 +77,56 @@ Create the namespaces if they do not already exist:
 The commands above report an error if the namespace already exists;
 check existing namespaces before running them.
 
+### Create the dev Redis Secret
+
+Create the namespaces first. Then, in PowerShell, generate a fresh local
+demo credential and temporary configuration files:
+
+```powershell
+$redisTempDir = Join-Path $env:TEMP ("boutique-redis-" + [guid]::NewGuid().ToString("N"))
+New-Item -ItemType Directory -Path $redisTempDir | Out-Null
+
+$redisBytes = New-Object byte[] 24
+$redisRng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+$redisRng.GetBytes($redisBytes)
+$redisRng.Dispose()
+$redisPassword = [System.BitConverter]::ToString($redisBytes).Replace("-", "").ToLower()
+
+$redisConfigPath = Join-Path $redisTempDir "redis.conf"
+$redisConnectionPath = Join-Path $redisTempDir "connection"
+
+[System.IO.File]::WriteAllText($redisConfigPath, "requirepass $redisPassword`n")
+[System.IO.File]::WriteAllText($redisConnectionPath, "redis-cart:6379,password=$redisPassword")
+```
+
+Create the Secret from the files:
+
+```powershell
+kubectl create secret generic boutique-redis-auth -n boutique-dev --from-file=redis.conf="$redisConfigPath" --from-file=connection="$redisConnectionPath"
+```
+
+Confirm it exists without printing its values:
+
+```powershell
+kubectl get secret boutique-redis-auth -n boutique-dev
+```
+
+After successful creation, delete the temporary files:
+
+```powershell
+Remove-Item -LiteralPath $redisConfigPath, $redisConnectionPath
+Remove-Item -LiteralPath $redisTempDir
+$redisPassword = $null
+```
+
+Do not commit the files or print the Secret values. If the Secret
+already exists, the create command will fail; do not overwrite or
+rotate it without coordinating the Redis and cart configuration.
+
+This is a local demonstration. Production use requires an appropriate
+secret-management system, access controls, encryption, and a tested
+rotation procedure.
+
 Apply the overlays:
 
     kubectl apply -k ./challenge/overlays/dev

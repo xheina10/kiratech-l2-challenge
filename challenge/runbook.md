@@ -121,3 +121,25 @@ Keep the port-forward running and open:
 The `/` prefix also exposes `/metrics` through the local route. Restrict
 metric access appropriately before using a comparable setup in production.
 The prod overlay currently has no Ingress.
+
+## Check dev Redis authentication
+
+Check that the Secret exists without printing its values:
+
+    kubectl get secret boutique-redis-auth -n boutique-dev
+
+Check the Redis and cart Pods:
+
+    kubectl get pods -n boutique-dev -l "app in (cartservice,redis-cart)"
+
+Test Redis without supplying credentials:
+
+    kubectl exec -n boutique-dev deployment/redis-cart -c redis -- redis-cli ping
+
+Expected: Redis responds with `NOAUTH`.
+
+Then add a product to the dev cart, open the cart, and refresh it to
+check the application can store and retrieve the item.
+
+The Secret must exist before applying the dev overlay. Its values are
+created locally and are not committed to Git. See the README for the local Secret creation procedure.

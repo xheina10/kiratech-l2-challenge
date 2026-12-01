@@ -31,3 +31,44 @@ patches:
             configMapKeyRef:
               name: frontend-config
               key: FRONTEND_MESSAGE
+  - target:
+      group: apps
+      version: v1
+      kind: Deployment
+      name: redis-cart
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/command
+        value:
+          - redis-server
+          - /etc/redis-auth/redis.conf
+      - op: add
+        path: /spec/template/spec/containers/0/volumeMounts/-
+        value:
+          name: redis-auth
+          mountPath: /etc/redis-auth
+          readOnly: true
+      - op: add
+        path: /spec/template/spec/volumes/-
+        value:
+          name: redis-auth
+          secret:
+            secretName: boutique-redis-auth
+            items:
+              - key: redis.conf
+                path: redis.conf
+
+  - target:
+      group: apps
+      version: v1
+      kind: Deployment
+      name: cartservice
+    patch: |-
+      - op: remove
+        path: /spec/template/spec/containers/0/env/0/value
+      - op: add
+        path: /spec/template/spec/containers/0/env/0/valueFrom
+        value:
+          secretKeyRef:
+            name: boutique-redis-auth
+            key: connection

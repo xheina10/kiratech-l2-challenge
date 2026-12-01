@@ -72,3 +72,20 @@ shop header.
 This is non-sensitive configuration. The frontend reads the environment
 variable at startup, so a change to the ConfigMap value requires new
 frontend Pods before the application sees it.
+
+## Dev Redis authentication
+
+In dev, Redis is configured to require a password. The cart service
+receives its Redis connection configuration from the
+`boutique-redis-auth` Kubernetes Secret. Redis receives its configuration
+through a read-only Secret volume.
+
+The Secret was created locally and its values are not stored in Git.
+After applying the change, adding an item to the cart and refreshing it
+worked. An unauthenticated `redis-cli ping` returned `NOAUTH`.
+
+This local demo does not configure TLS between the cart service and
+Redis. The Redis `emptyDir` remains non-durable across Pod replacement.
+The TCP probes check whether the port is open, not whether the cart can
+authenticate. The prod overlay has not received this authentication
+change.
