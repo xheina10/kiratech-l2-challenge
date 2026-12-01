@@ -1,0 +1,135 @@
+# Kiratech L2 Cloud Native Challenge
+
+## Application choice
+
+This project uses Google Cloud's Online Boutique, an open-source demo
+shop composed of multiple services. I chose it because its frontend,
+internal services, Redis dependency, and Kubernetes configuration make
+it suitable for demonstrating deployment, networking, observability,
+troubleshooting, and rollback.
+
+Original repository:
+https://github.com/GoogleCloudPlatform/microservices-demo
+
+Upstream starting commit:
+`5f4ccc7d1c4312c72e97cba777c4f6a586026e59`
+
+## Scope
+
+The project starts from the upstream application and adds:
+
+- Dev and prod Kustomize overlays.
+- A frontend home-page request counter and `/metrics` endpoint in dev.
+- A dev Ingress using Traefik.
+- A dev frontend ServiceAccount token-mount restriction.
+- A CI workflow, operational notes, a runbook, an architecture draft,
+  a Krateo assessment, and an AI-use record.
+
+Dev and prod are simulated namespaces on one local kind cluster. The
+prod overlay currently uses the upstream frontend and has no Ingress.
+The dev image is built and loaded locally; it is not published to a
+registry.
+
+## Documentation
+
+- [Architecture](architecture.md)
+- [Operations runbook](runbook.md)
+- [Krateo assessment](krateo-assessment.md)
+- [AI usage](ai-usage.md)
+- [Initial baseline and checks](baseline.md)
+
+## Prerequisites
+
+- Docker with Linux containers enabled.
+- A local kind cluster and the `kind` command.
+- `kubectl` configured to communicate with that cluster.
+- Helm and internet access to obtain the Traefik chart and images.
+- Git to obtain the repository.
+
+The commands below assume they are run from the repository root.
+The example cluster name is `kiratech-l2`.
+
+## Build and deploy
+
+These instructions are a draft until they have been rehearsed on a
+clean cluster.
+
+Check the selected cluster and its node:
+
+    kubectl config current-context
+    kubectl get nodes
+
+Confirm the context is the intended local cluster before continuing.
+
+Build the modified frontend image:
+
+    docker build -t boutique-frontend:metrics-v1 ./src/frontend
+
+Load it into the kind cluster:
+
+    kind load docker-image boutique-frontend:metrics-v1 --name kiratech-l2
+
+Create the namespaces if they do not already exist:
+
+    kubectl create namespace boutique-dev
+    kubectl create namespace boutique-prod
+
+The commands above report an error if the namespace already exists;
+check existing namespaces before running them.
+
+Apply the overlays:
+
+    kubectl apply -k ./challenge/overlays/dev
+    kubectl apply -k ./challenge/overlays/prod
+
+Check the Pods:
+
+    kubectl get pods -n boutique-dev
+    kubectl get pods -n boutique-prod
+
+The Ingress requires Traefik. See the runbook for the pinned chart
+version, installation command, and local port-forward.
+
+## Verify the deployment
+
+Check that the dev and prod Pods are ready:
+
+    kubectl get pods -n boutique-dev
+    kubectl get pods -n boutique-prod
+
+Inspect the dev Ingress:
+
+    kubectl get ingress -n boutique-dev
+    kubectl describe ingress boutique -n boutique-dev
+
+After installing Traefik, start a local port-forward:
+
+    kubectl port-forward -n traefik service/traefik 8083:80
+
+Keep that terminal open and visit:
+
+- http://boutique.localhost:8083/
+- http://boutique.localhost:8083/metrics
+
+Change the currency in the shop and confirm the displayed prices
+change. The metric counts home-page GET and HEAD requests, including
+traffic from the load generator. It resets when the frontend process
+restarts. The endpoint is currently implemented in dev only.
+
+For failure diagnosis and rollback, follow the operations runbook.
+
+## CI workflow
+
+`.github/workflows/challenge-ci.yaml` is configured to render the dev
+and prod Kustomize overlays and build the frontend image on pushes and
+pull requests.
+
+The overlay renders and frontend build have been checked locally.
+The GitHub Actions workflow itself has not yet been verified on GitHub.
+It does not deploy to Kubernetes or test the running application.
+
+## Demo
+
+The demo procedure and failure scenario are described in the
+[operations runbook](runbook.md). The full end-to-end sequence still
+needs to be rehearsed from a clean environment.
