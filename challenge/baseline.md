@@ -60,8 +60,36 @@ scenarios are still to be completed.
    image, and the website and currency selection worked again.
 
 ## Observation
-
 The rollback command warned that it did not update the
 last-applied-configuration annotation used by kubectl apply. The image
 update and rollback were made directly in the cluster; the repository
 manifest was not changed.
+
+## Dev and prod overlays
+
+Created two Kustomize overlays using the upstream Kustomize configuration:
+
+- challenge/overlays/dev: targets the boutique-dev namespace.
+- challenge/overlays/prod: targets the boutique-prod namespace.
+
+Both environments run on the same local kind cluster. They are logically
+separated by namespace and share the same node and its resources.
+
+The dev overlay was compared with the existing deployment and applied.
+The prod overlay was applied after creating the boutique-prod namespace.
+Both shops were opened locally, and currency conversion was checked.
+
+## Prod startup observation
+
+During prod startup, the email and recommendation containers each
+restarted five times following liveness probe timeouts. Both Pods later
+reported 1/1 Running, and their restart counts remained stable during
+two checks.
+
+Previous email container logs showed that the service was listening on
+port 8080, without an application error explaining the timeouts.
+The underlying cause was not confirmed.
+
+The cluster's Metrics API was unavailable, so actual CPU and memory
+usage could not be checked with kubectl top. Node resource requests and
+limits were inspected; these figures do not show historical usage.
