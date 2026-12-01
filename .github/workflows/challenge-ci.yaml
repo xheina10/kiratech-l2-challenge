@@ -1,0 +1,25 @@
+name: Challenge CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Render dev configuration
+        run: kubectl kustomize challenge/overlays/dev > /dev/null
+
+      - name: Render prod configuration
+        run: kubectl kustomize challenge/overlays/prod > /dev/null
+
+      - name: Build frontend image
+        run: docker build -t boutique-frontend:ci ./src/frontend
