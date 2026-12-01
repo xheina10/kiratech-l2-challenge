@@ -64,3 +64,11 @@ The dev overlay selects a locally built frontend image that exposes
 `/metrics`. It also disables automatic ServiceAccount token mounting
 for the frontend Pod. These changes have been checked in dev; the prod
 overlay still uses the upstream frontend configuration.
+
+The dev frontend reads `FRONTEND_MESSAGE` from the `frontend-config`
+ConfigMap. The value "Development environment" was verified in the
+shop header.
+
+This is non-sensitive configuration. The frontend reads the environment
+variable at startup, so a change to the ConfigMap value requires new
+frontend Pods before the application sees it.

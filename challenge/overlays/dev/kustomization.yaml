@@ -6,12 +6,12 @@ namespace: boutique-dev
 resources:
   - ../../../kustomize
   - ingress.yaml
+  - configmap.yaml
 
 images:
   - name: us-central1-docker.pkg.dev/google-samples/microservices-demo/frontend
     newName: boutique-frontend
     newTag: metrics-v1
-
 
 patches:
   - target:
@@ -23,3 +23,11 @@ patches:
       - op: add
         path: /spec/template/spec/automountServiceAccountToken
         value: false
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value:
+          name: FRONTEND_MESSAGE
+          valueFrom:
+            configMapKeyRef:
+              name: frontend-config
+              key: FRONTEND_MESSAGE
