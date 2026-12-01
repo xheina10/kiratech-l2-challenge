@@ -5,6 +5,7 @@ namespace: boutique-dev
 
 resources:
   - ../../../kustomize
+  - ingress.yaml
 
 images:
   - name: us-central1-docker.pkg.dev/google-samples/microservices-demo/frontend

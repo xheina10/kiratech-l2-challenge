@@ -82,3 +82,42 @@ Kustomize overlay in Git. It may also produce a warning about the
 last-applied-configuration annotation. Before applying the overlay
 again, compare it with the intended recovery version and update the
 configuration if needed.
+
+## Local dev Ingress
+
+The dev Ingress uses Traefik and routes `boutique.localhost` to the
+frontend Service on port 80. The local demo uses HTTP without TLS.
+
+Add and update the Traefik chart repository:
+
+    helm repo add traefik https://traefik.github.io/charts
+    helm repo update traefik
+The install command is for a new Helm release. If the `traefik`
+release already exists, inspect it with `helm list -n traefik` before
+deciding whether an update is needed.
+Install the controller, after confirming the intended Kubernetes context:
+
+    helm install traefik traefik/traefik --version 43.0.0 --namespace traefik --create-namespace --set service.spec.type=ClusterIP --wait --timeout 5m
+
+Apply the dev overlay:
+
+    kubectl apply -k ./challenge/overlays/dev
+
+Inspect the controller and route:
+
+    kubectl get pods -n traefik
+    kubectl get ingress -n boutique-dev
+    kubectl describe ingress boutique -n boutique-dev
+
+Forward a local port to Traefik:
+
+    kubectl port-forward -n traefik service/traefik 8083:80
+
+Keep the port-forward running and open:
+
+- http://boutique.localhost:8083/
+- http://boutique.localhost:8083/metrics
+
+The `/` prefix also exposes `/metrics` through the local route. Restrict
+metric access appropriately before using a comparable setup in production.
+The prod overlay currently has no Ingress.

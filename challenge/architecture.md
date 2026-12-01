@@ -10,7 +10,8 @@ application services generally communicate using gRPC.
 
 ```mermaid
 flowchart LR
-    Browser -->|HTTP via local port-forward| Frontend
+    Browser -->|HTTP via local port-forward| Traefik
+    Traefik -->|Ingress: boutique.localhost| Frontend
     LoadGenerator -->|HTTP| Frontend
     Frontend --> Currency
     Frontend --> Catalog
@@ -36,10 +37,19 @@ The dev and prod overlays deploy into separate namespaces,
 `boutique-dev` and `boutique-prod`, on the same local kind cluster.
 They share the same node and underlying resources.
 
-For the local checks, the frontend was accessed using
-`kubectl port-forward`. The upstream `frontend-external` Service
-requested a LoadBalancer, but no external IP was assigned in our
-initial check. An Ingress still needs to be designed and demonstrated.
+For the dev Ingress demonstration, Traefik was installed in the
+`traefik` namespace using chart version 43.0.0 and a ClusterIP Service.
+
+The dev Ingress routes HTTP requests for `boutique.localhost` to the
+frontend Service on port 80. For the local demonstration, a
+`kubectl port-forward` connects local port 8083 to Traefik's Service.
+
+No TLS is configured for this local demonstration. The `/` prefix 
+also matches `/metrics`; athe metric was reachable through this route
+during the local check. 
+A production design should decide how to restrict access to metrics.
+
+
 
 ## Storage
 
