@@ -1,3 +1,7 @@
+> **Kiratech L2 challenge:** See the [challenge project guide](challenge/README.md)
+> for the solution, setup instructions, and supporting documentation.
+
+
 <!-- <p align="center">
 <img src="/src/frontend/static/icons/Hipster_HeroLogoMaroon.svg" width="300" alt="Online Boutique" />
 </p> -->
