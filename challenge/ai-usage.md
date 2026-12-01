@@ -43,3 +43,15 @@ I reviewed the suggestions and ran the commands manually.
   manifests, command output, and application behavior.
 - Clearly distinguish a suggestion or design proposal from something
   that has been implemented and verified.
+## Example 4: Traefik chart configuration
+
+- Goal: render the Traefik chart with a ClusterIP Service for the local
+  Ingress demonstration.
+- Initial AI suggestion: set `service.type=ClusterIP`.
+- Result: Helm rejected the value because the chart schema did not
+  allow `type` directly under `service`.
+- Correction: we inspected the values file for chart version 43.0.0
+  and used `service.spec.type=ClusterIP`.
+- Verification: Helm rendered the chart successfully. After installation,
+  the Traefik Pod was running, its Service was ClusterIP, and the dev
+  shop and metric were reachable through the Ingress.
