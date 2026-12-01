@@ -27,3 +27,41 @@
 This is the original upstream demo deployment. Challenge-specific
 configuration, automation, security review, documentation and demo
 scenarios are still to be completed.
+
+## Frontend image and rollback exercise
+
+1. Built the frontend image locally:
+
+   docker build -t boutique-frontend:study ./src/frontend
+
+2. Loaded the image into the local kind cluster:
+
+   kind load docker-image boutique-frontend:study --name kiratech-l2
+
+3. Updated the frontend Deployment to use the local image:
+
+   kubectl set image deployment/frontend server=boutique-frontend:study -n boutique-dev
+
+4. Checked that the rollout completed:
+
+   kubectl rollout status deployment/frontend -n boutique-dev
+
+5. Verified the frontend Pod was ready and the website worked.
+   The port-forward had to be restarted after the Pod was replaced.
+
+6. Inspected the Deployment rollout history and confirmed revision 1
+   used the original frontend:v0.10.4 image.
+
+7. Rolled back to the previous revision:
+
+   kubectl rollout undo deployment/frontend -n boutique-dev
+
+8. Confirmed the rollout completed, the Deployment used the original
+   image, and the website and currency selection worked again.
+
+## Observation
+
+The rollback command warned that it did not update the
+last-applied-configuration annotation used by kubectl apply. The image
+update and rollback were made directly in the cluster; the repository
+manifest was not changed.
