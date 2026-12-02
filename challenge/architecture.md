@@ -66,7 +66,7 @@ frontend Service on port 80. For the local demonstration, a
 `kubectl port-forward` connects local port 8083 to Traefik's Service.
 
 No TLS is configured for this local demonstration. The `/` prefix 
-also matches `/metrics`; athe metric was reachable through this route
+also matches `/metrics`; the metric was reachable through this route
 during the local check. 
 A production design should decide how to restrict access to metrics.
 
@@ -100,9 +100,9 @@ The repository contains the application source, the dev and prod
 Kustomize overlays, and a separate monitoring configuration.
 
 The Challenge CI GitHub Actions workflow renders the dev, prod, and
-monitoring configurations and builds a frontend image. A workflow run
-has succeeded on GitHub. The workflow does not deploy to Kubernetes or
-test the running application.
+monitoring configurations, runs the frontend Go tests, and builds a
+frontend image. The workflow has succeeded on GitHub Actions. It does
+not deploy to Kubernetes or test the running application.
 
 For the local dev deployment, the frontend image is built and loaded
 into the kind cluster manually. The dev overlay selects that image.

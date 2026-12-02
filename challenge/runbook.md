@@ -64,9 +64,15 @@ Inspect a particular revision, replacing <revision-number>:
 
     kubectl rollout history deployment/frontend -n boutique-dev --revision=<revision-number>
 
-Roll back to the previous revision:
+After inspecting the history, choose a known-good revision. Replace
+<revision-number> with its number; do not type the angle brackets:
 
-    kubectl rollout undo deployment/frontend -n boutique-dev
+    kubectl rollout undo deployment/frontend -n boutique-dev --to-revision=<revision-number>
+
+Do not assume the previous revision is healthy. For example, it
+could contain the deliberately invalid image used in the failure
+exercise. Confirm that the selected image is available to the
+cluster before rolling back.
 
 Check that the rollout completes:
 

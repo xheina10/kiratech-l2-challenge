@@ -43,7 +43,7 @@ I reviewed the suggestions and ran the commands manually.
   manifests, command output, and application behavior.
 - Clearly distinguish a suggestion or design proposal from something
   that has been implemented and verified.
-## Example 4: Traefik chart configuration
+## Example 3: Traefik chart configuration
 
 - Goal: render the Traefik chart with a ClusterIP Service for the local
   Ingress demonstration.

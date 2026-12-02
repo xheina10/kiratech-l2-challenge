@@ -30,6 +30,17 @@ prod overlay currently uses the upstream frontend and has no Ingress.
 The dev image is built and loaded locally; it is not published to a
 registry.
 
+## Verification status
+
+The application has been deployed and checked locally. A separate
+clean kind cluster was used to rehearse the dev application, Redis
+authentication, and direct frontend access.
+
+The complete setup has not yet been rehearsed on a clean cluster:
+prod, Traefik, and Prometheus were checked on the original cluster
+but not in the clean-cluster rehearsal. The Argo CD configuration is
+an untested GitOps example. See the sections below for details.
+
 ## Documentation
 
 - [Architecture](architecture.md)
