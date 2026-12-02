@@ -196,11 +196,10 @@ The Challenge CI workflow renders the dev, prod, and monitoring
 configurations, runs the existing frontend Go tests, and builds the
 frontend image.
 
-An earlier version of the workflow succeeded on GitHub Actions. The
-new test steps have passed locally but have not yet been verified on
-GitHub. The workflow does not deploy to Kubernetes, test the running
-application, or directly test the custom metric endpoint.
-## Demo
+The workflow, including the frontend Go test steps, completed
+successfully on GitHub Actions for the `kiratech-challenge` branch.
+The tests do not directly test the custom metric endpoint. The workflow
+does not deploy to Kubernetes or test the running application.
 
 The demo procedure and failure scenario are described in the
 [operations runbook](runbook.md). The full end-to-end sequence still
