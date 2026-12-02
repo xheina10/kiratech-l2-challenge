@@ -200,8 +200,7 @@ The workflow, including the frontend Go test steps, completed
 successfully on GitHub Actions for the `kiratech-challenge` branch.
 
 The frontend Go tests include a unit test for the home-page counter and
-metric output. The new test has passed locally; the updated code and
-test have not yet been verified by GitHub Actions.
+metric output. The tests passed locally and in GitHub Actions.
 
 The workflow does not deploy to Kubernetes or test the running
 application. The separate smoke test was run locally.
