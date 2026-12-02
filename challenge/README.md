@@ -222,3 +222,17 @@ A separate clone of the GitHub branch was used to verify that:
 A full deployment from a clean Kubernetes cluster has not yet been
 rehearsed. The local laptop had limited free memory, so a second full
 cluster was not started alongside the existing environments.
+
+A separate kind cluster was created with its own kubeconfig. In that
+cluster, the dev image was built using Docker's cache and loaded into
+the node. A new dev namespace and Redis Secret were created, and the
+dev overlay was applied.
+
+All 12 dev application Pods reached 1/1 Running. Redis rejected an
+unauthenticated ping with NOAUTH. The shop opened through a direct
+frontend port-forward; currency conversion, adding and retaining a
+cart item, and the frontend metric were checked successfully.
+
+Prod, Prometheus, and Traefik were not deployed in the new cluster
+because the laptop had limited free memory. A complete clean-cluster
+rehearsal is therefore still outstanding.
