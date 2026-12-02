@@ -14,15 +14,15 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v5
-
       - name: Render dev configuration
         run: kubectl kustomize challenge/overlays/dev > /dev/null
-
       - name: Render prod configuration
         run: kubectl kustomize challenge/overlays/prod > /dev/null
-      
       - name: Render monitoring configuration
         run: kubectl kustomize challenge/monitoring > /dev/null
-
+      - name: Build frontend test image
+        run: docker build --target builder -t boutique-frontend:test-builder ./src/frontend
+      - name: Run frontend Go tests
+        run: docker run --rm boutique-frontend:test-builder go test ./...
       - name: Build frontend image
         run: docker build -t boutique-frontend:ci ./src/frontend
