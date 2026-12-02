@@ -209,7 +209,30 @@ application. The separate smoke test was run locally.
 The demo procedure and failure scenario are described in the
 [operations runbook](runbook.md). The full end-to-end sequence still
 needs to be rehearsed from a clean environment.
+## GitOps deployment example
 
+`challenge/gitops/argocd-application.yaml` is an untested Argo CD
+Application example for the dev overlay. It points to the
+`kiratech-challenge` branch and the `challenge/overlays/dev` path.
+
+If configured and verified, Argo CD would automatically synchronize
+the dev application with Git and correct changes made directly in
+the cluster. Automatic pruning is disabled. To roll back a GitOps
+change, update or revert the configuration in Git; a manual cluster
+change may be overwritten by self-healing.
+
+Before using the example:
+
+- Install Argo CD and ensure it can access the repository.
+- Create the `boutique-dev` namespace and Redis authentication Secret
+  using the setup instructions above.
+- Build and load the frontend image specified by the dev overlay into
+  the target kind cluster.
+- Install and configure Traefik if using the dev Ingress.
+
+Argo CD installation, repository access, synchronization, and
+recovery have not yet been tested for this example. The example
+covers the dev application overlay; monitoring is separate.
 ## Fresh-clone rehearsal status
 
 A separate clone of the GitHub branch was used to verify that:
