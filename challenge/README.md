@@ -37,6 +37,7 @@ registry.
 - [Krateo assessment](krateo-assessment.md)
 - [AI usage](ai-usage.md)
 - [Initial baseline and checks](baseline.md)
+- [Technical demo checklist](demo.md)
 
 ## Prerequisites
 
