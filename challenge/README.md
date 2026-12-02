@@ -32,14 +32,20 @@ registry.
 
 ## Verification status
 
-The application has been deployed and checked locally. A separate
-clean kind cluster was used to rehearse the dev application, Redis
-authentication, and direct frontend access.
+The application was deployed and checked locally. A separate kind
+cluster was used to rehearse the dev and prod deployments.
 
-The complete setup has not yet been rehearsed on a clean cluster:
-prod, Traefik, and Prometheus were checked on the original cluster
-but not in the clean-cluster rehearsal. The Argo CD configuration is
-an untested GitOps example. See the sections below for details.
+In that rehearsal cluster, the dev shop worked through Traefik, Redis
+authentication was checked, and Prometheus collected the frontend
+metric. The prod shop was checked through a direct port-forward.
+
+The rehearsal was performed in stages, with the cluster stopped and
+restarted between checks. The dev load generator was temporarily
+scaled to zero to reduce resource use. A complete uninterrupted setup
+from a new cluster has not yet been rehearsed.
+
+The Argo CD configuration is an untested GitOps example. See the
+sections below for details.
 
 ## Documentation
 
@@ -267,6 +273,16 @@ unauthenticated ping with NOAUTH. The shop opened through a direct
 frontend port-forward; currency conversion, adding and retaining a
 cart item, and the frontend metric were checked successfully.
 
-Prod, Prometheus, and Traefik were not deployed in the new cluster
-because the laptop had limited free memory. A complete clean-cluster
-rehearsal is therefore still outstanding.
+The rehearsal cluster was later restarted. Prometheus and Traefik
+were installed, and the prod overlay was applied. The Prometheus
+frontend target reported UP. The dev shop worked through Traefik;
+currency selection, the cart, and the frontend metric were checked.
+
+The prod Pods became ready. The prod shop was accessed through a
+direct port-forward; currency selection and the cart were checked.
+
+To reduce resource use, the dev load generator was temporarily
+scaled to zero. This was a staged rehearsal: the cluster was
+stopped and restarted between the initial dev deployment and the
+later checks. A complete uninterrupted setup from a new cluster
+has not yet been rehearsed.
