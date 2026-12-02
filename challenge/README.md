@@ -77,6 +77,16 @@ Create the namespaces if they do not already exist:
 The commands above report an error if the namespace already exists;
 check existing namespaces before running them.
 
+Apply the dev monitoring resources:
+
+    kubectl apply -k ./challenge/monitoring
+
+Wait for Prometheus to become ready:
+
+    kubectl rollout status deployment/prometheus -n boutique-dev
+
+The monitoring resources are separate from the dev application overlay.
+
 ### Create the dev Redis Secret
 
 Create the namespaces first. Then, in PowerShell, generate a fresh local
@@ -168,13 +178,18 @@ restarts. The endpoint is currently implemented in dev only.
 
 For failure diagnosis and rollback, follow the operations runbook.
 
+To inspect collected metrics, follow the Prometheus instructions in the
+[operations runbook](runbook.md). Prometheus uses temporary `emptyDir`
+storage in this local demo, so its history is lost if the Pod is replaced.
+
+
 ## CI workflow
 
 `.github/workflows/challenge-ci.yaml` is configured to render the dev
 and prod Kustomize overlays and build the frontend image on pushes and
 pull requests.
 
-The overlay renders and frontend build have been checked locally.
+The overlay renders dev, prod, and monitoring configurations and builds the frontend image.
 The GitHub Actions workflow itself has not yet been verified on GitHub.
 It does not deploy to Kubernetes or test the running application.
 
@@ -183,3 +198,5 @@ It does not deploy to Kubernetes or test the running application.
 The demo procedure and failure scenario are described in the
 [operations runbook](runbook.md). The full end-to-end sequence still
 needs to be rehearsed from a clean environment.
+
+

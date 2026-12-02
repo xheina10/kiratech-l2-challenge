@@ -143,3 +143,33 @@ check the application can store and retrieve the item.
 
 The Secret must exist before applying the dev overlay. Its values are
 created locally and are not committed to Git. See the README for the local Secret creation procedure.
+
+## Check dev monitoring
+
+Apply the monitoring resources:
+
+    kubectl apply -k ./challenge/monitoring
+
+Check Prometheus:
+
+    kubectl rollout status deployment/prometheus -n boutique-dev
+    kubectl get pods -n boutique-dev -l app=prometheus
+
+Open the Prometheus interface:
+
+    kubectl port-forward -n boutique-dev service/prometheus 9090:9090
+
+Keep the port-forward open and visit:
+
+- http://localhost:9090/targets
+- http://localhost:9090/query
+
+The frontend target should be UP. Query:
+
+    frontend_home_requests_total
+
+If the target is DOWN, inspect the target error, the frontend Service
+and endpoints, and the Prometheus Pod logs.
+
+Prometheus uses `emptyDir` storage in this demo, so history is lost when
+its Pod is removed or replaced.

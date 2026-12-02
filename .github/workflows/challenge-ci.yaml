@@ -20,6 +20,9 @@ jobs:
 
       - name: Render prod configuration
         run: kubectl kustomize challenge/overlays/prod > /dev/null
+      
+      - name: Render monitoring configuration
+        run: kubectl kustomize challenge/monitoring > /dev/null
 
       - name: Build frontend image
         run: docker build -t boutique-frontend:ci ./src/frontend

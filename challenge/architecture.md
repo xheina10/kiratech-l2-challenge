@@ -89,3 +89,21 @@ Redis. The Redis `emptyDir` remains non-durable across Pod replacement.
 The TCP probes check whether the port is open, not whether the cart can
 authenticate. The prod overlay has not received this authentication
 change.
+## Dev monitoring
+
+Prometheus runs in the `boutique-dev` namespace. Its configuration is
+stored in the `prometheus-config` ConfigMap, and it scrapes
+`frontend.boutique-dev.svc:80/metrics` every 15 seconds.
+
+The frontend target reported UP in Prometheus. A query for
+`frontend_home_requests_total` returned a value that increased after
+home-page activity.
+
+This is a local demonstration:
+
+- Prometheus stores its data in an `emptyDir` volume, so collected
+  history is lost if the Prometheus Pod is removed or replaced.
+- The scrape target is the frontend Service. This is suitable for the
+  current single-replica frontend demo, but per-Pod discovery would be
+  needed to reliably collect individual counters with multiple replicas.
+- No alerts or durable metrics storage are configured.

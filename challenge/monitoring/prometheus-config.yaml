@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prometheus-config
+  namespace: boutique-dev
+data:
+  prometheus.yml: |
+    global:
+      scrape_interval: 15s
+
+    scrape_configs:
+      - job_name: frontend
+        metrics_path: /metrics
+        static_configs:
+          - targets:
+              - frontend.boutique-dev.svc:80
