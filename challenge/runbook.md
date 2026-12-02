@@ -23,7 +23,7 @@ required.
 
 ### Recovery for this local demo
 
-The dev overlay specifies the locally built `metrics-v1` image.
+The dev overlay specifies the locally built `metrics-v2` image.
 Ensure that image has been built and loaded into the kind cluster,
 then reapply the overlay:
 
@@ -46,6 +46,7 @@ Confirm the image:
 For local browser access, if needed:
 
     kubectl port-forward -n boutique-dev service/frontend 8082:80
+
 
 ### Escalation
 

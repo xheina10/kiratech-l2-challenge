@@ -19,7 +19,6 @@ import (
 	"fmt"
 	"net/http"
 	"os"
-	"sync/atomic"
 	"time"
 
 	"cloud.google.com/go/profiler"
@@ -146,19 +145,11 @@ func main() {
 	mustConnGRPC(ctx, &svc.checkoutSvcConn, svc.checkoutSvcAddr)
 	mustConnGRPC(ctx, &svc.adSvcConn, svc.adSvcAddr)
 
-	var homeRequests atomic.Uint64
+	metrics := &frontendMetrics{}
 
 	r := mux.NewRouter()
-	r.HandleFunc(baseUrl+"/", func(w http.ResponseWriter, req *http.Request) {
-		homeRequests.Add(1)
-		svc.homeHandler(w, req)
-	}).Methods(http.MethodGet, http.MethodHead)
-	r.HandleFunc(baseUrl+"/metrics", func(w http.ResponseWriter, req *http.Request) {
-		w.Header().Set("Content-Type", "text/plain; version=0.0.4; charset=utf-8")
-		fmt.Fprintln(w, "# HELP frontend_home_requests_total Total home page GET and HEAD requests.")
-		fmt.Fprintln(w, "# TYPE frontend_home_requests_total counter")
-		fmt.Fprintf(w, "frontend_home_requests_total %d\n", homeRequests.Load())
-	}).Methods(http.MethodGet)
+	r.HandleFunc(baseUrl+"/", metrics.countHome(svc.homeHandler)).Methods(http.MethodGet, http.MethodHead)
+	r.HandleFunc(baseUrl+"/metrics", metrics.serveMetrics).Methods(http.MethodGet)
 	r.HandleFunc(baseUrl+"/product/{id}", svc.productHandler).Methods(http.MethodGet, http.MethodHead)
 	r.HandleFunc(baseUrl+"/cart", svc.viewCartHandler).Methods(http.MethodGet, http.MethodHead)
 	r.HandleFunc(baseUrl+"/cart", svc.addToCartHandler).Methods(http.MethodPost)

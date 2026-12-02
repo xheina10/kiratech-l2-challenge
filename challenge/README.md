@@ -63,11 +63,11 @@ Confirm the context is the intended local cluster before continuing.
 
 Build the modified frontend image:
 
-    docker build -t boutique-frontend:metrics-v1 ./src/frontend
+    docker build -t boutique-frontend:metrics-v2 ./src/frontend
 
 Load it into the kind cluster:
 
-    kind load docker-image boutique-frontend:metrics-v1 --name kiratech-l2
+    kind load docker-image boutique-frontend:metrics-v2 --name kiratech-l2
 
 Create the namespaces if they do not already exist:
 
@@ -198,8 +198,13 @@ frontend image.
 
 The workflow, including the frontend Go test steps, completed
 successfully on GitHub Actions for the `kiratech-challenge` branch.
-The tests do not directly test the custom metric endpoint. The workflow
-does not deploy to Kubernetes or test the running application.
+
+The frontend Go tests include a unit test for the home-page counter and
+metric output. The new test has passed locally; the updated code and
+test have not yet been verified by GitHub Actions.
+
+The workflow does not deploy to Kubernetes or test the running
+application. The separate smoke test was run locally.
 
 The demo procedure and failure scenario are described in the
 [operations runbook](runbook.md). The full end-to-end sequence still
