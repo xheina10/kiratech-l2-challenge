@@ -87,6 +87,19 @@ Wait for Prometheus to become ready:
 
 The monitoring resources are separate from the dev application overlay.
 
+## Fresh-clone rehearsal status
+
+A separate clone of the GitHub branch was used to verify that:
+
+- The frontend Go tests passed.
+- The frontend image built locally using Docker's cache.
+- The dev, prod, and monitoring configurations rendered successfully.
+- The smoke-test script passed against the existing dev deployment.
+
+A full deployment from a clean Kubernetes cluster has not yet been
+rehearsed. The local laptop had limited free memory, so a second full
+cluster was not started alongside the existing environments.
+
 ### Create the dev Redis Secret
 
 Create the namespaces first. Then, in PowerShell, generate a fresh local
