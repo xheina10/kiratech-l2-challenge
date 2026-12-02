@@ -133,3 +133,25 @@ other permissions, including API discovery and self-review operations.
 These checks do not prove the application never needs Kubernetes API
 access, or describe every permission the identity might have. The prod
 overlay has not received this token-mount change.
+
+## Cluster restart observation
+
+The kind node was stopped and started while considering a clean-cluster
+rehearsal. After startup, the node reported Ready.
+
+All dev and prod Pods were observed as 1/1 Running, but several had
+non-zero restart counts. Prod emailservice events showed readiness and
+liveness probe timeouts followed by liveness-triggered restarts. Its
+restart count remained at 29 during two checks.
+
+Prod recommendationservice was ready with 30 restarts; its previous
+container logs showed startup and a listening port, but did not explain
+the termination. No Pod events were available at the time of inspection.
+
+The node's current MemoryPressure, DiskPressure, and PIDPressure
+conditions were False. These current conditions do not establish the
+cause of the earlier probe timeouts.
+
+After the restart, the dev Redis Secret still existed, Traefik was
+running, the shop and cart worked, and Prometheus reported the frontend
+target UP with a queryable metric.
