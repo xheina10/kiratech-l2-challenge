@@ -182,6 +182,9 @@ To inspect collected metrics, follow the Prometheus instructions in the
 [operations runbook](runbook.md). Prometheus uses temporary `emptyDir`
 storage in this local demo, so its history is lost if the Pod is replaced.
 
+A PowerShell smoke test for the dev home page and metric is documented
+in the [operations runbook](runbook.md).
+
 
 ## CI workflow
 

@@ -173,3 +173,20 @@ and endpoints, and the Prometheus Pod logs.
 
 Prometheus uses `emptyDir` storage in this demo, so history is lost when
 its Pod is removed or replaced.
+
+## Dev smoke test
+
+With the dev application and Traefik running, start the port-forward:
+
+    kubectl port-forward -n traefik service/traefik 8083:80
+
+Keep that terminal open. From the repository root, run the smoke test
+in a second PowerShell terminal:
+
+    .\challenge\scripts\smoke-test.ps1
+
+The script checks that the home page returns HTTP 200 and that the
+frontend metric is present through the dev Ingress.
+
+It does not test currency conversion, checkout, or Redis authentication.
+Those require separate checks.
