@@ -190,8 +190,10 @@ and prod Kustomize overlays and build the frontend image on pushes and
 pull requests.
 
 The overlay renders dev, prod, and monitoring configurations and builds the frontend image.
-The GitHub Actions workflow itself has not yet been verified on GitHub.
-It does not deploy to Kubernetes or test the running application.
+The workflow completed successfully on GitHub Actions for the
+`kiratech-challenge` branch. It renders configuration and builds the
+frontend image; it does not deploy to Kubernetes or test the running
+application.
 
 ## Demo
 
