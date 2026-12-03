@@ -2,6 +2,27 @@
 
 ## Scenario: frontend image cannot be pulled
 
+### If Argo CD manages dev
+
+The dev Argo CD Application has automatic sync and self-healing
+enabled. A deliberate live image change may be corrected by Argo CD
+before it can be inspected.
+
+For this controlled local demo, temporarily disable automatic sync
+on the `boutique-dev` Application:
+
+```powershell
+$argoPatchPath = Join-Path $env:TEMP "boutique-argocd-sync-policy.json"
+'{"spec":{"syncPolicy":{"automated":null}}}' |
+    Set-Content -Path $argoPatchPath -Encoding ascii
+
+kubectl patch application boutique-dev -n argocd --type merge --patch-file $argoPatchPath
+```
+
+Confirm the intended Kubernetes context before running the command.
+If Argo CD is not installed or does not manage dev, this step does
+not apply.
+
 ### Symptoms
 
 A new frontend Pod shows `ErrImagePull` or `ImagePullBackOff`.
@@ -47,6 +68,22 @@ For local browser access, if needed:
 
     kubectl port-forward -n boutique-dev service/frontend 8082:80
 
+### Restore Argo CD automatic sync
+
+After the dev overlay has been reapplied and the shop verified,
+restore the policy used in this project:
+
+```powershell
+'{"spec":{"syncPolicy":{"automated":{"prune":false,"selfHeal":true}}}}' |
+    Set-Content -Path $argoPatchPath -Encoding ascii
+
+kubectl patch application boutique-dev -n argocd --type merge --patch-file $argoPatchPath
+kubectl get application boutique-dev -n argocd
+```
+
+Check that the Application returns to Synced. Automatic sync can
+change live resources to match the Git branch.
+
 
 ### Escalation
 
@@ -83,6 +120,10 @@ Check which image the Deployment now specifies:
     kubectl get deployment frontend -n boutique-dev -o jsonpath="{.spec.template.spec.containers[0].image}"
 
 ### Important
+
+If Argo CD self-healing is enabled, it may undo a live rollback.
+For a lasting GitOps rollback, also revert the intended configuration
+in Git and verify the resulting sync.
 
 `rollout undo` changes the live Deployment, but does not update the
 Kustomize overlay in Git. It may also produce a warning about the

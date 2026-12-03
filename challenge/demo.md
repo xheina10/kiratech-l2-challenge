@@ -26,6 +26,9 @@ The full setup from a clean cluster has not yet been rehearsed.
 9. Demonstrate a frontend image update and inspect the rollout.
 10. Introduce the documented image-pull failure, inspect Pod events,
     recover using the dev overlay, and verify the shop again.
+    If Argo CD is managing dev, follow the runbook to temporarily disable
+    automatic sync before introducing the failure. After recovery, restore
+    automatic sync and check that the Application is Synced.
 11. Explain or demonstrate rollback, including the need to keep the
     Git configuration aligned with the intended version.
 12. Present the Krateo proposal and its limitations.
