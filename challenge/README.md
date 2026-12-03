@@ -260,6 +260,12 @@ the cluster. Automatic pruning is disabled. To roll back a GitOps
 change, update or revert the configuration in Git; a manual cluster
 change may be overwritten by self-healing.
 
+A Git-to-cluster synchronization was also verified. An annotation
+was added to the frontend ConfigMap in Git and pushed to the
+challenge branch. Argo CD automatically synchronized the corrected
+commit, and the annotation was confirmed on the live ConfigMap.
+The Application reported Synced and Healthy.
+
 Before using the example:
 
 - Install Argo CD and ensure it can access the repository.
