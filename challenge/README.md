@@ -254,11 +254,10 @@ The Application automatically synchronized the dev overlay from the
 changing the live frontend ConfigMap: Argo CD restored the value from
 Git and the Application returned to Synced.
 
-If configured and verified, Argo CD would automatically synchronize
-the dev application with Git and correct changes made directly in
-the cluster. Automatic pruning is disabled. To roll back a GitOps
-change, update or revert the configuration in Git; a manual cluster
-change may be overwritten by self-healing.
+Automatic sync and self-healing are enabled for dev. Automatic
+pruning is disabled. To keep a GitOps rollback, update or revert the
+intended configuration in Git; Argo CD may overwrite a manual
+cluster change.
 
 A Git-to-cluster synchronization was also verified. An annotation
 was added to the frontend ConfigMap in Git and pushed to the

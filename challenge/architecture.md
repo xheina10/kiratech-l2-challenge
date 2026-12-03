@@ -72,9 +72,9 @@ Argo CD reported the dev Application as Synced and Healthy after
 these changes. The address is internal; browser access still uses
 a port-forward.
 
-No TLS is configured for this local demonstration. The `/` prefix 
+No TLS is configured for this local demonstration. The `/` prefix
 also matches `/metrics`; the metric was reachable through this route
-during the local check. 
+during the local check.
 A production design should decide how to restrict access to metrics.
 
 
