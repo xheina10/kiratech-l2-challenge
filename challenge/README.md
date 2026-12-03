@@ -44,8 +44,9 @@ restarted between checks. The dev load generator was temporarily
 scaled to zero to reduce resource use. A complete uninterrupted setup
 from a new cluster has not yet been rehearsed.
 
-The Argo CD configuration is an untested GitOps example. See the
-sections below for details.
+Argo CD Core automatic synchronization and ConfigMap self-healing
+were tested in the local rehearsal cluster. See the GitOps section
+below for details and limitations.
 
 ## Documentation
 
@@ -63,6 +64,15 @@ sections below for details.
 - `kubectl` configured to communicate with that cluster.
 - Helm and internet access to obtain the Traefik chart and images.
 - Git to obtain the repository.
+
+In the local kind rehearsal, Application health remained Progressing
+because Argo CD reported the frontend-external LoadBalancer Service
+and Ingress as progressing. The dev shop was reachable through the
+Traefik port-forward.
+
+The Redis Secret and locally built frontend image must exist before
+deployment. Monitoring and Traefik are installed separately from
+the Argo CD Application.
 
 The commands below assume they are run from the repository root.
 The example cluster name is `kiratech-l2`.
@@ -226,11 +236,18 @@ application. The separate smoke test was run locally.
 The demo procedure and failure scenario are described in the
 [operations runbook](runbook.md). The full end-to-end sequence still
 needs to be rehearsed from a clean environment.
+
 ## GitOps deployment example
 
-`challenge/gitops/argocd-application.yaml` is an untested Argo CD
-Application example for the dev overlay. It points to the
-`kiratech-challenge` branch and the `challenge/overlays/dev` path.
+The dev GitOps configuration uses an Argo CD AppProject and
+Application in `challenge/gitops/`. The project permits the
+challenge repository and the `boutique-dev` destination.
+
+Argo CD Core v3.6.4 was installed in the local rehearsal cluster.
+The Application automatically synchronized the dev overlay from the
+`kiratech-challenge` branch. Self-healing was tested by temporarily
+changing the live frontend ConfigMap: Argo CD restored the value from
+Git and the Application returned to Synced.
 
 If configured and verified, Argo CD would automatically synchronize
 the dev application with Git and correct changes made directly in
@@ -247,9 +264,50 @@ Before using the example:
   the target kind cluster.
 - Install and configure Traefik if using the dev Ingress.
 
-Argo CD installation, repository access, synchronization, and
-recovery have not yet been tested for this example. The example
-covers the dev application overlay; monitoring is separate.
+
+### Reproduce the Argo CD Core test
+
+Confirm that `kubectl` targets the intended cluster. The dev
+namespace, Redis Secret, and local frontend image must already exist
+as described in the setup instructions above.
+
+Create the Argo CD namespace:
+
+```powershell
+kubectl create namespace argocd
+```
+
+Install Argo CD Core v3.6.4:
+
+```powershell
+kubectl apply --server-side -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.4/manifests/core-install.yaml
+```
+
+Wait until the Argo CD Pods are ready:
+
+```powershell
+kubectl get pods -n argocd
+```
+
+Create the project and Application:
+
+```powershell
+kubectl apply -f ./challenge/gitops/argocd-project.yaml
+kubectl apply -f ./challenge/gitops/argocd-application.yaml
+```
+
+Check the Application:
+
+```powershell
+kubectl get application boutique-dev -n argocd
+kubectl describe application boutique-dev -n argocd
+```
+
+Automatic sync and self-healing are enabled. Argo CD can therefore
+restore live changes to match Git, including changes made manually
+for troubleshooting. The Application covers the dev overlay only.
+
+
 ## Fresh-clone rehearsal status
 
 A separate clone of the GitHub branch was used to verify that:

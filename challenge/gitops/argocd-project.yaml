@@ -1,0 +1,12 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: boutique-dev
+  namespace: argocd
+spec:
+  description: GitOps project for the dev overlay
+  sourceRepos:
+    - https://github.com/xheina10/kiratech-l2-challenge.git
+  destinations:
+    - namespace: boutique-dev
+      server: https://kubernetes.default.svc

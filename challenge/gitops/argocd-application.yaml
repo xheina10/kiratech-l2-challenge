@@ -4,7 +4,7 @@ metadata:
   name: boutique-dev
   namespace: argocd
 spec:
-  project: default
+  project: boutique-dev
   source:
     repoURL: https://github.com/xheina10/kiratech-l2-challenge.git
     targetRevision: kiratech-challenge
