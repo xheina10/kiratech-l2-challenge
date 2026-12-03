@@ -65,10 +65,15 @@ below for details and limitations.
 - Helm and internet access to obtain the Traefik chart and images.
 - Git to obtain the repository.
 
-In the local kind rehearsal, Application health remained Progressing
-because Argo CD reported the frontend-external LoadBalancer Service
-and Ingress as progressing. The dev shop was reachable through the
-Traefik port-forward.
+In the local kind rehearsal, the dev frontend-external Service was
+changed to ClusterIP through the dev overlay. Traefik was configured
+to publish its internal Service IP in the Ingress status. After Argo
+CD synchronized the change, the Application reported Synced and
+Healthy.
+
+The published Ingress address is internal to the cluster. Local
+browser access still uses a Traefik port-forward; this configuration
+does not provide a public endpoint.
 
 The Redis Secret and locally built frontend image must exist before
 deployment. Monitoring and Traefik are installed separately from

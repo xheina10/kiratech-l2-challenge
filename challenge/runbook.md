@@ -106,6 +106,29 @@ Install the controller, after confirming the intended Kubernetes context:
 
     helm install traefik traefik/traefik --version 43.0.0 --namespace traefik --create-namespace --set service.spec.type=ClusterIP --wait --timeout 5m
 
+For this local Argo CD rehearsal, publish Traefik's internal
+Service IP in the Ingress status. First, read the ClusterIP:
+
+```powershell
+$traefikClusterIP = kubectl get service traefik -n traefik -o jsonpath="{.spec.clusterIP}"
+```
+
+Then update the existing Helm release:
+
+```powershell
+helm upgrade traefik traefik/traefik --version 43.0.0 --namespace traefik `
+  --reuse-values `
+  --set providers.kubernetesIngress.publishedService.enabled=false `
+  --set "providers.kubernetesIngress.ingressEndpoint.ip=$traefikClusterIP" `
+  --wait --timeout 5m
+```
+
+Confirm the intended Kubernetes context before running these
+commands. The published IP is an internal ClusterIP, not a public
+address. Access from the local computer still uses port-forwarding.
+If the Traefik Service is recreated with a different ClusterIP,
+repeat the upgrade with the new IP.
+
 Apply the dev overlay:
 
     kubectl apply -k ./challenge/overlays/dev

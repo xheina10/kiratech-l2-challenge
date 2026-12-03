@@ -65,6 +65,13 @@ The dev Ingress routes HTTP requests for `boutique.localhost` to the
 frontend Service on port 80. For the local demonstration, a
 `kubectl port-forward` connects local port 8083 to Traefik's Service.
 
+In the dev overlay, the upstream frontend-external Service is
+changed from LoadBalancer to ClusterIP. For the local rehearsal,
+Traefik publishes its internal Service IP in the Ingress status.
+Argo CD reported the dev Application as Synced and Healthy after
+these changes. The address is internal; browser access still uses
+a port-forward.
+
 No TLS is configured for this local demonstration. The `/` prefix 
 also matches `/metrics`; the metric was reachable through this route
 during the local check. 
