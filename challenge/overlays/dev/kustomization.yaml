@@ -72,3 +72,11 @@ patches:
           secretKeyRef:
             name: boutique-redis-auth
             key: connection
+  - target:
+      version: v1
+      kind: Service
+      name: frontend-external
+    patch: |-
+      - op: replace
+        path: /spec/type
+        value: ClusterIP
