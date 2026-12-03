@@ -2,5 +2,13 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: frontend-config
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: frontend-config
+  annotations:
+    challenge.kiratech.io/gitops-test: "verified"
+data:
+  FRONTEND_MESSAGE: "Development environment"
 data:
   FRONTEND_MESSAGE: "Development environment"
